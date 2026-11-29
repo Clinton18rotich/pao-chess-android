@@ -141,10 +141,6 @@ fun PracticeScreen() {
                     practiceMode = "FEN"
                     speak("Solve the FEN puzzle. Find the forced mate.")
                 }
-        androidx.compose.material3.TextButton(onClick = { showLogs = true }, modifier = Modifier.fillMaxWidth()) {
-            Text("🐞 View Crash Logs", color = LightGrey, fontSize = 12.sp)
-        }
-,
                 colors = ButtonDefaults.buttonColors(containerColor = if (practiceMode == "FEN") Orange else DarkSurface, contentColor = if (practiceMode == "FEN") Color.Black else White),
                 modifier = Modifier.weight(1f)
             ) { Text("FEN") }
@@ -153,6 +149,11 @@ fun PracticeScreen() {
                 colors = ButtonDefaults.buttonColors(containerColor = if (practiceMode == "P2P") Orange else DarkSurface, contentColor = if (practiceMode == "P2P") Color.Black else White),
                 modifier = Modifier.weight(1f)
             ) { Text("Friend") }
+        }
+        
+        // Debug: View Crash Logs button
+        androidx.compose.material3.TextButton(onClick = { showLogs = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("🐞 View Crash Logs", color = LightGrey, fontSize = 11.sp)
         }
 
         Spacer(Modifier.height(24.dp))
