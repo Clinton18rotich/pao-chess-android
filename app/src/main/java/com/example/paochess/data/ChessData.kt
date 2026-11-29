@@ -12,6 +12,10 @@ data class Square(val file: Int, val rank: Int) {
 
 data class ChessMove(val from: Square, val to: Square, val piece: Piece)
 
+// En Passant tracking
+var lastMoveFrom: Square? = null
+var lastMoveTo: Square? = null
+
 // ---------- Initial position ----------
 
 fun getInitialBoard(): Map<Square, Piece> {
@@ -63,6 +67,21 @@ fun getPseudoLegalMoves(from: Square, piece: Piece, board: Map<Square, Piece>): 
                 if (target.inBounds()) {
                     val occ = board[target]
                     if (occ != null && occ.color != piece.color) moves.add(target)
+                    
+                    // ═══ EN PASSANT ═══
+                    // If target is empty, but last move was an enemy pawn moving 2 squares
+                    if (occ == null && lastMoveTo != null && lastMoveFrom != null) {
+                        val lastFrom = lastMoveFrom!!
+                        val lastTo = lastMoveTo!!
+                        val enemyPawn = board[lastTo]
+                        
+                        if (enemyPawn != null && enemyPawn.type == PieceType.PAWN && enemyPawn.color != piece.color) {
+                            // Check if enemy pawn just moved 2 squares to land beside us
+                            if (lastTo.file == target.file && lastTo.rank == rank && Math.abs(lastFrom.rank - lastTo.rank) == 2) {
+                                moves.add(target)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -152,6 +171,14 @@ fun isInCheck(color: PieceColor, board: Map<Square, Piece>): Boolean {
 fun applyMove(board: Map<Square, Piece>, from: Square, to: Square): Map<Square, Piece> {
     val nb = board.toMutableMap()
     val piece = nb[from] ?: return board
+    
+    // ═══ EN PASSANT CAPTURE ═══
+    // If a pawn moves diagonally to an empty square, it's an En Passant capture
+    if (piece.type == PieceType.PAWN && from.file != to.file && nb[to] == null) {
+        // Remove the captured pawn (which is on the same rank as 'from', but on the 'to' file)
+        nb.remove(Square(to.file, from.rank))
+    }
+
     nb.remove(from)
 
     // FIX: Promotion — pawn on far rank becomes Queen
@@ -183,6 +210,10 @@ fun applyMove(board: Map<Square, Piece>, from: Square, to: Square): Map<Square, 
             }
         }
     }
+
+    // Remember this move for En Passant
+    lastMoveFrom = from
+    lastMoveTo = to
 
     return nb
 }

@@ -33,7 +33,9 @@ fun P2PLobbyScreen(onNavigateToGame: () -> Unit) {
     val context = LocalContext.current
     var isHost by remember { mutableStateOf(false) }
     var devices by remember { mutableStateOf<List<WifiP2pDevice>>(emptyList()) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
+    // Determine required permissions based on Android version
     val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.NEARBY_WIFI_DEVICES)
     } else {
@@ -44,34 +46,50 @@ fun P2PLobbyScreen(onNavigateToGame: () -> Unit) {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { granted ->
         if (granted.values.all { it }) {
-            val manager = context.getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
-            val channel = manager.initialize(context, context.mainLooper, null)
-            if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                manager.discoverPeers(channel, null)
+            try {
+                val manager = context.getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
+                val channel = manager.initialize(context, context.mainLooper, null)
+                if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    manager.discoverPeers(channel, null)
+                }
+            } catch (e: Exception) {
+                errorMessage = "Wi-Fi Direct not supported on this device."
             }
         }
     }
 
     DisposableEffect(Unit) {
-        permissionLauncher.launch(permissions)
-        
-        val manager = context.getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
-        val channel = manager.initialize(context, context.mainLooper, null)
-        
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(ctx: Context, intent: Intent) {
-                if (intent.action == WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION) {
-                    if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                        manager.requestPeers(channel) { peerList ->
-                            devices = peerList.deviceList.toList()
+        try {
+            permissionLauncher.launch(permissions)
+            
+            val manager = context.getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager?
+            if (manager == null) {
+                errorMessage = "Wi-Fi Direct not supported."
+                return@DisposableEffect onDispose { }
+            }
+            
+            val channel = manager.initialize(context, context.mainLooper, null)
+            
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(ctx: Context, intent: Intent) {
+                    if (intent.action == WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION) {
+                        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                            try {
+                                manager.requestPeers(channel) { peerList ->
+                                    devices = peerList.deviceList.toList()
+                                }
+                            } catch (e: Exception) {}
                         }
                     }
                 }
             }
-        }
-        context.registerReceiver(receiver, IntentFilter(WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION))
+            context.registerReceiver(receiver, IntentFilter(WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION))
 
-        onDispose { context.unregisterReceiver(receiver) }
+            onDispose { context.unregisterReceiver(receiver) }
+        } catch (e: Exception) {
+            errorMessage = "Error: ${e.message}"
+            onDispose { }
+        }
     }
 
     Column(
@@ -81,11 +99,21 @@ fun P2PLobbyScreen(onNavigateToGame: () -> Unit) {
         Text("👥 Nearby Devices", color = Orange, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
         
+        if (errorMessage != null) {
+            Text("⚠️ $errorMessage", color = Color.Red, fontSize = 14.sp)
+            Spacer(Modifier.height(16.dp))
+        }
+
         if (!isHost) {
             Button(
                 onClick = {
-                    isHost = true
-                    WifiDirectManager.startHost(context, onReady = { onNavigateToGame() })
+                    try {
+                        isHost = true
+                        WifiDirectManager.startHost(context, onReady = { onNavigateToGame() })
+                    } catch (e: Exception) {
+                        errorMessage = "Host error: ${e.message}"
+                        isHost = false
+                    }
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = Color.Black),
                 modifier = Modifier.fillMaxWidth().height(60.dp)
@@ -98,8 +126,12 @@ fun P2PLobbyScreen(onNavigateToGame: () -> Unit) {
                 items(devices) { device ->
                     Card(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
-                            WifiDirectManager.joinHost(context, device)
-                            onNavigateToGame()
+                            try {
+                                WifiDirectManager.joinHost(context, device)
+                                onNavigateToGame()
+                            } catch (e: Exception) {
+                                errorMessage = "Join error: ${e.message}"
+                            }
                         },
                         colors = CardDefaults.cardColors(containerColor = DarkSurface)
                     ) {
