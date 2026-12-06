@@ -35,7 +35,6 @@ fun P2PLobbyScreen(onNavigateToGame: () -> Unit) {
     var devices by remember { mutableStateOf<List<WifiP2pDevice>>(emptyList()) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    // Determine required permissions based on Android version
     val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.NEARBY_WIFI_DEVICES)
     } else {
@@ -53,42 +52,51 @@ fun P2PLobbyScreen(onNavigateToGame: () -> Unit) {
                     manager.discoverPeers(channel, null)
                 }
             } catch (e: Exception) {
-                errorMessage = "Wi-Fi Direct not supported on this device."
+                errorMessage = "Wi-Fi Direct not supported: ${e.message}"
             }
+        } else {
+            errorMessage = "Permissions denied. Cannot scan for devices."
         }
     }
 
-    DisposableEffect(Unit) {
+    // ✅ FIX: Use LaunchedEffect instead of DisposableEffect to request permissions safely
+    LaunchedEffect(Unit) {
         try {
             permissionLauncher.launch(permissions)
-            
-            val manager = context.getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager?
-            if (manager == null) {
-                errorMessage = "Wi-Fi Direct not supported."
-                return@DisposableEffect onDispose { }
-            }
-            
-            val channel = manager.initialize(context, context.mainLooper, null)
-            
-            val receiver = object : BroadcastReceiver() {
-                override fun onReceive(ctx: Context, intent: Intent) {
-                    if (intent.action == WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION) {
-                        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                            try {
-                                manager.requestPeers(channel) { peerList ->
-                                    devices = peerList.deviceList.toList()
-                                }
-                            } catch (e: Exception) {}
+        } catch (e: Exception) {
+            errorMessage = "Failed to request permissions: ${e.message}"
+        }
+    }
+
+    // ✅ FIX: Use DisposableEffect ONLY for registering the receiver
+    DisposableEffect(Unit) {
+        val manager = context.getSystemService(Context.WIFI_P2P_SERVICE) as? WifiP2pManager
+        val channel = manager?.initialize(context, context.mainLooper, null)
+        
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context, intent: Intent) {
+                if (intent.action == WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION) {
+                    if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                        try {
+                            manager?.requestPeers(channel) { peerList ->
+                                devices = peerList.deviceList.toList()
+                            }
+                        } catch (e: Exception) {
+                            // Silently ignore, UI shows error if needed
                         }
                     }
                 }
             }
+        }
+        
+        try {
             context.registerReceiver(receiver, IntentFilter(WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION))
-
-            onDispose { context.unregisterReceiver(receiver) }
         } catch (e: Exception) {
-            errorMessage = "Error: ${e.message}"
-            onDispose { }
+            errorMessage = "Failed to register receiver: ${e.message}"
+        }
+
+        onDispose { 
+            try { context.unregisterReceiver(receiver) } catch (e: Exception) {} 
         }
     }
 
@@ -100,8 +108,7 @@ fun P2PLobbyScreen(onNavigateToGame: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         
         if (errorMessage != null) {
-            Text("⚠️ $errorMessage", color = Color.Red, fontSize = 14.sp)
-            Spacer(Modifier.height(16.dp))
+            Text("⚠️ $errorMessage", color = Color.Red, fontSize = 14.sp, modifier = Modifier.padding(bottom = 16.dp))
         }
 
         if (!isHost) {
@@ -122,6 +129,10 @@ fun P2PLobbyScreen(onNavigateToGame: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             Text("Available Devices:", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             
+            if (devices.isEmpty()) {
+                Text("Scanning... (Make sure Wi-Fi is on)", color = LightGrey, fontSize = 14.sp, modifier = Modifier.padding(top = 16.dp))
+            }
+
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 items(devices) { device ->
                     Card(

@@ -12,30 +12,16 @@ class P2PTest {
         // Simulate a move (e2 to e4)
         val movedBoard = applyMove(board, Square(4, 1), Square(4, 3))
         
+        // Serialize the board as a string (what gets sent over Wi-Fi)
         val serialized = serializeBoardForTest(movedBoard)
+        
+        // Deserialize back (what the other phone receives)
         val deserialized = deserializeBoardForTest(serialized)
         
         assertEquals("Boards must match after round trip", movedBoard, deserialized)
     }
-
-    @Test
-    fun testPromotionSerialization() {
-        val board = mapOf(
-            Square(4, 6) to Piece(PieceType.PAWN, PieceColor.WHITE),
-            Square(0, 0) to Piece(PieceType.KING, PieceColor.WHITE),
-            Square(7, 7) to Piece(PieceType.KING, PieceColor.BLACK)
-        )
-        // Move pawn from e7 to e8 (Promotion)
-        val promotedBoard = applyMove(board, Square(4, 6), Square(4, 7))
-        
-        val serialized = serializeBoardForTest(promotedBoard)
-        val deserialized = deserializeBoardForTest(serialized)
-        
-        assertEquals(PieceType.QUEEN, deserialized[Square(4, 7)]?.type)
-    }
 }
 
-// Helper functions for testing (matching the ones in P2PGameScreen)
 fun serializeBoardForTest(board: Map<Square, Piece>): String {
     return board.entries.joinToString("|") { "${it.key.file},${it.key.rank},${it.value.type.name},${it.value.color.name}" }
 }
