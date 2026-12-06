@@ -26,6 +26,9 @@ import kotlinx.coroutines.launch
 import com.example.paochess.data.*
 import com.example.paochess.ui.theme.*
 import java.util.Locale
+import android.media.AudioAttributes
+import android.media.SoundPool
+import com.example.paochess.R
 
 data class RecordedMove(
     val moveNumber: Int,
@@ -61,6 +64,18 @@ fun deserializeMoves(json: String): List<RecordedMove> {
 
 @Composable
 fun PracticeScreen() {
+    // ═══ SOUND POOL FOR APPLAUSE ═══
+    val soundPool = remember { 
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_GAME)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        SoundPool.Builder().setAudioAttributes(attrs).setMaxStreams(1).build()
+    }
+    val applauseSoundId = remember { 
+        try { soundPool.load(context, R.raw.applause, 1) } catch (e: Exception) { 0 }
+    }
+
     var practiceMode by remember { mutableStateOf("TACTICS") }
     var showLogs by remember { mutableStateOf(false) } // TACTICS, AI, FEN
     var currentPraise by remember { mutableStateOf("") }
@@ -246,6 +261,12 @@ fun PracticeScreen() {
                         val blackInCheck = isInCheck(PieceColor.BLACK, aiBoard)
                         val whiteHasMoves = aiBoard.entries.any { (f, p) -> p.color == PieceColor.WHITE && getLegalMoves(f, p, aiBoard).isNotEmpty() }
                         val blackHasMoves = aiBoard.entries.any { (f, p) -> p.color == PieceColor.BLACK && getLegalMoves(f, p, aiBoard).isNotEmpty() }
+
+                        // AI says "Check!" if it put you in check
+                        if (whiteInCheck && blackHasMoves && isTtsReady) {
+                            tts?.setPitch(0.6f)
+                            tts?.speak("Check!", TextToSpeech.QUEUE_FLUSH, null, null)
+                        }
                         gameStatus = when {
                             blackHasMoves -> "Your turn (White)"
                             blackInCheck -> "🏆 Checkmate — you won!"
@@ -383,6 +404,13 @@ fun PracticeScreen() {
                                                         moveCounter++
                                                         
                                                         aiBoard = applyMove(aiBoard, aiSelectedSquare!!, sq)
+                                                        // Detect great move (Check or major capture)
+                                                        val _playerCheck = isInCheck(PieceColor.BLACK, aiBoard)
+                                                        val _capturedMajor = capturedPiece == PieceType.QUEEN || capturedPiece == PieceType.ROOK || capturedPiece == PieceType.BISHOP || capturedPiece == PieceType.KNIGHT
+                                                        if (_playerCheck || _capturedMajor) {
+                                                            if (applauseSoundId != 0) soundPool.play(applauseSoundId, 1.0f, 1.0f, 1, 0, 1.0f)
+                                                            if (isTtsReady && _playerCheck) tts?.speak("Check!", TextToSpeech.QUEUE_FLUSH, null, null)
+                                                        }
                                                         aiSelectedSquare = null
                                                         aiLegalMoves = emptyList()
                                                         // FIX: Check if YOUR move ended the game
