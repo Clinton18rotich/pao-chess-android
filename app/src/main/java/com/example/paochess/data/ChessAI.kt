@@ -63,8 +63,10 @@ object ChessAI {
             }
         } 
         else {
-            // HARD: Original Golden Master AI (2-ply, aggressive)
+            // HARD: Smart AI with Center Control and slight randomness
             var bestScore = Int.MIN_VALUE
+            val scoredMoves = mutableListOf<AIMove>()
+
             for (move in aiMoves) {
                 val boardAfterAI = applyMove(board, move.first, move.second)
                 if (isCheckmate(playerColor, boardAfterAI)) {
@@ -81,10 +83,19 @@ object ChessAI {
                         worstPlayerScore = minOf(worstPlayerScore, score)
                     }
                 }
+                
+                scoredMoves.add(AIMove(move.first, move.second, worstPlayerScore, ""))
                 if (worstPlayerScore > bestScore) {
                     bestScore = worstPlayerScore
-                    bestMove = AIMove(move.first, move.second, bestScore, "")
                 }
+            }
+            
+            // Pick randomly among the top moves (to stop it from playing the exact same game)
+            val topMoves = scoredMoves.filter { it.score >= bestScore - 10 }
+            if (topMoves.isNotEmpty()) {
+                bestMove = topMoves.random()
+            } else {
+                bestMove = scoredMoves.maxByOrNull { it.score }
             }
         }
 
@@ -111,7 +122,7 @@ object ChessAI {
 
     fun evaluateBoard(board: Map<Square, Piece>, forColor: PieceColor): Int {
         var score = 0
-        for ((_, piece) in board) {
+        for ((sq, piece) in board) {
             val value = when (piece.type) {
                 PieceType.PAWN -> PAWN_VALUE
                 PieceType.KNIGHT -> KNIGHT_VALUE
@@ -120,7 +131,21 @@ object ChessAI {
                 PieceType.QUEEN -> QUEEN_VALUE
                 PieceType.KING -> KING_VALUE
             }
-            if (piece.color == forColor) score += value else score -= value
+            
+            // ═══ CENTER CONTROL BONUS ═══
+            // d4, e4, d5, e5 are the most important squares
+            var centerBonus = 0
+            if (sq.file in 3..4 && sq.rank in 3..4) {
+                centerBonus = 30 // Huge bonus for central control
+            } else if (sq.file in 2..5 && sq.rank in 2..5) {
+                centerBonus = 10 // Smaller bonus for the extended center
+            }
+            
+            if (piece.color == forColor) {
+                score += value + centerBonus
+            } else {
+                score -= (value + centerBonus)
+            }
         }
         return score
     }
