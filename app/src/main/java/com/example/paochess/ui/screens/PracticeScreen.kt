@@ -39,6 +39,19 @@ data class RecordedMove(
     val capturedPiece: PieceType?
 )
 
+
+val illegalMoveTaunts = listOf(
+    "Are you playing chess or checkers? That move is illegal.",
+    "In this universe, pieces don't move like that. Try again.",
+    "Ah, trying to invent new rules? I admire the creativity, but no.",
+    "That piece cannot go there. Did you forget how it moves?",
+    "Illegal move! Maybe you should read the Learn tab.",
+    "My grandmother knows the rules better than that.",
+    "If you could move like that, you might actually beat me.",
+    "That's a bold strategy, but the rules disagree with you."
+)
+
+
 fun serializeMoves(moves: List<RecordedMove>): String {
     val arr = org.json.JSONArray()
     moves.forEach { m ->
@@ -427,6 +440,14 @@ fun PracticeScreen() {
                                                         aiSelectedSquare = sq
                                                         aiLegalMoves = getLegalMoves(sq, piece, aiBoard)
                                                     } else {
+                                                        // If they tapped an empty square or enemy piece that isn't a legal move
+                                                        if (aiSelectedSquare != null && !aiLegalMoves.contains(sq)) {
+                                                            if (isTtsReady) {
+                                                                tts?.setPitch(0.5f) // AI taunt voice
+                                                                tts?.setSpeechRate(0.9f)
+                                                                tts?.speak(illegalMoveTaunts.random(), TextToSpeech.QUEUE_FLUSH, null, null)
+                                                            }
+                                                        }
                                                         aiSelectedSquare = null
                                                         aiLegalMoves = emptyList()
                                                     }
