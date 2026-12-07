@@ -63,6 +63,24 @@ object ChessAI {
             }
         } 
         else {
+            // ═══ RANDOM OPENING BOOK ═══
+            // If it's the very first move for Black, play a random classic opening
+            if (board.size == 32) {
+                val classicOpenings = listOf(
+                    Square(4, 6) to Square(4, 4), // e5 (King's Pawn)
+                    Square(3, 6) to Square(3, 4), // d5 (Queen's Pawn)
+                    Square(2, 7) to Square(5, 4), // Nf6 (Alekhine)
+                    Square(6, 7) to Square(5, 5), // Nf6 (King's Knight)
+                    Square(2, 6) to Square(2, 4), // c5 (Sicilian)
+                    Square(5, 6) to Square(5, 4)  // f5 (Dutch)
+                )
+                val opening = classicOpenings.random()
+                val validMove = aiMoves.find { it.first == opening.first && it.second == opening.second }
+                if (validMove != null) {
+                    return AIMove(validMove.first, validMove.second, 0, "")
+                }
+            }
+
             // HARD: Smart AI with Center Control and slight randomness
             var bestScore = Int.MIN_VALUE
             val scoredMoves = mutableListOf<AIMove>()
@@ -133,12 +151,21 @@ object ChessAI {
             }
             
             // ═══ CENTER CONTROL BONUS ═══
-            // d4, e4, d5, e5 are the most important squares
             var centerBonus = 0
             if (sq.file in 3..4 && sq.rank in 3..4) {
                 centerBonus = 30 // Huge bonus for central control
             } else if (sq.file in 2..5 && sq.rank in 2..5) {
                 centerBonus = 10 // Smaller bonus for the extended center
+            }
+            
+            // ═══ KNIGHT DEVELOPMENT BONUS ═══
+            // Knights are strongest in the center (c3, f3, c6, f6)
+            if (piece.type == PieceType.KNIGHT) {
+                if (sq.file in 2..5 && sq.rank in 2..5) {
+                    centerBonus += 20 // Extra reward for active knights
+                } else if (sq.rank == 0 || sq.rank == 7) {
+                    centerBonus -= 15 // Penalty for leaving knights on the back rank
+                }
             }
             
             if (piece.color == forColor) {
