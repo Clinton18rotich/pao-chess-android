@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import com.example.paochess.data.*
 import com.example.paochess.ui.theme.*
 
@@ -24,6 +25,11 @@ fun LocalMultiplayerScreen() {
     var turn by remember { mutableStateOf(PieceColor.WHITE) }
     var gameStatus by remember { mutableStateOf("White's Turn") }
     var gameOver by remember { mutableStateOf(false) }
+    
+    // ═══ CHESS CLOCK STATE ═══
+    var whiteTime by remember { mutableStateOf(300) } // 5 minutes in seconds
+    var blackTime by remember { mutableStateOf(300) }
+    var timerRunning by remember { mutableStateOf(false) }
 
     fun resetGame() {
         board = getInitialBoard()
@@ -32,9 +38,13 @@ fun LocalMultiplayerScreen() {
         turn = PieceColor.WHITE
         gameStatus = "White's Turn"
         gameOver = false
+        whiteTime = 300
+        blackTime = 300
+        timerRunning = false
     }
 
     fun checkGameEnd() {
+        timerRunning = true // Start the clock once the first move is made
         val whiteMoves = mutableListOf<Pair<Square, Square>>()
         val blackMoves = mutableListOf<Pair<Square, Square>>()
         
@@ -65,6 +75,20 @@ fun LocalMultiplayerScreen() {
         }
     }
 
+    // ═══ TIMER LOGIC ═══
+    LaunchedEffect(turn, gameOver, timerRunning) {
+        if (!gameOver && timerRunning) {
+            while (true) {
+                delay(1000L)
+                if (turn == PieceColor.WHITE) {
+                    if (whiteTime > 0) whiteTime-- else { gameStatus = "⏰ Time out! Black Wins!"; gameOver = true }
+                } else {
+                    if (blackTime > 0) blackTime-- else { gameStatus = "⏰ Time out! White Wins!"; gameOver = true }
+                }
+            }
+        }
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().background(DarkBg).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -82,6 +106,52 @@ fun LocalMultiplayerScreen() {
         )
         
         Spacer(Modifier.height(16.dp))
+
+        // ═══ CLOCK UI ═══
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // Black Clock
+            Card(
+                modifier = Modifier.weight(1f),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (turn == PieceColor.BLACK && !gameOver) Orange else DarkSurface
+                )
+            ) {
+                Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Black", color = if (turn == PieceColor.BLACK) Color.Black else LightGrey, fontSize = 12.sp)
+                    val mins = blackTime / 60
+                    val secs = blackTime % 60
+                    Text(
+                        text = String.format("%02d:%02d", mins, secs),
+                        color = if (turn == PieceColor.BLACK) Color.Black else White,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            // White Clock
+            Card(
+                modifier = Modifier.weight(1f),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (turn == PieceColor.WHITE && !gameOver) Orange else DarkSurface
+                )
+            ) {
+                Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("White", color = if (turn == PieceColor.WHITE) Color.Black else LightGrey, fontSize = 12.sp)
+                    val mins = whiteTime / 60
+                    val secs = whiteTime % 60
+                    Text(
+                        text = String.format("%02d:%02d", mins, secs),
+                        color = if (turn == PieceColor.WHITE) Color.Black else White,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
 
         Box(modifier = Modifier.fillMaxWidth().aspectRatio(1f).background(Color(0xFF2B1A10)).padding(4.dp)) {
             Column(modifier = Modifier.fillMaxSize()) {
