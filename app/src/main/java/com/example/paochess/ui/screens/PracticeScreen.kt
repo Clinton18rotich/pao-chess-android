@@ -468,7 +468,21 @@ fun PracticeScreen() {
                                                     symbol.replace("♟","♙").replace("♞","♘").replace("♝","♗")
                                                           .replace("♜","♖").replace("♛","♕").replace("♚","♔")
                                                 } else symbol
-                                                Text(text = text, color = Color.Black, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                                                val pieceColor = if (piece.color == PieceColor.WHITE) Color.White else Color.Black
+                                                val shadowColor = if (piece.color == PieceColor.WHITE) Color.Black else Color.White
+                                                Text(
+                                                    text = text, 
+                                                    color = pieceColor, 
+                                                    fontSize = 26.sp, 
+                                                    fontWeight = FontWeight.Bold,
+                                                    style = androidx.compose.ui.text.TextStyle(
+                                                        shadow = androidx.compose.ui.graphics.Shadow(
+                                                            color = shadowColor, 
+                                                            offset = androidx.compose.ui.geometry.Offset(1f, 1f), 
+                                                            blurRadius = 2f
+                                                        )
+                                                    )
+                                                )
                                             }
                                         }
                                     }
@@ -614,12 +628,7 @@ fun PracticeScreen() {
 
         // --- P2P MULTIPLAYER UI ---
         if (practiceMode == "P2P") {
-            var inP2PGame by remember { mutableStateOf(false) }
-            if (!inP2PGame) {
-                P2PLobbyScreen(onNavigateToGame = { inP2PGame = true })
-            } else {
-                P2PGameScreen()
-            }
+            LocalMultiplayerScreen()
             return@Column
         }
 

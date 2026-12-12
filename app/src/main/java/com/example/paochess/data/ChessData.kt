@@ -75,9 +75,11 @@ fun getPseudoLegalMoves(from: Square, piece: Piece, board: Map<Square, Piece>): 
                         val lastTo = lastMoveTo!!
                         val enemyPawn = board[lastTo]
                         
+                        // The enemy pawn must be exactly beside us
                         if (enemyPawn != null && enemyPawn.type == PieceType.PAWN && enemyPawn.color != piece.color) {
-                            // Check if enemy pawn just moved 2 squares to land beside us
-                            if (lastTo.file == target.file && lastTo.rank == rank && Math.abs(lastFrom.rank - lastTo.rank) == 2) {
+                            // The last move must have been from the starting rank to the current rank (2 squares)
+                            val startRank = if (enemyPawn.color == PieceColor.WHITE) 1 else 6
+                            if (lastFrom.rank == startRank && lastTo.rank == rank && lastTo.file == target.file) {
                                 moves.add(target)
                             }
                         }
