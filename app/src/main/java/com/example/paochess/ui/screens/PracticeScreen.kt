@@ -478,8 +478,8 @@ fun PracticeScreen() {
                                                     style = androidx.compose.ui.text.TextStyle(
                                                         shadow = androidx.compose.ui.graphics.Shadow(
                                                             color = shadowColor, 
-                                                            offset = androidx.compose.ui.geometry.Offset(1f, 1f), 
-                                                            blurRadius = 2f
+                                                            offset = androidx.compose.ui.geometry.Offset(2f, 2f), 
+                                                            blurRadius = 1f
                                                         )
                                                     )
                                                 )
