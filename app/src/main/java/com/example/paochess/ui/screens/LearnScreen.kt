@@ -253,7 +253,7 @@ fun LearnScreen() {
                                 }
 
                                 val isDark = (file + rank) % 2 == 1
-                                val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFF5F5F5)
+                                val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFEAD8B1)
                                 val isLegal = legalMoves.contains(square)
                                 val isSelected = selectedSquare == square
 
@@ -292,7 +292,7 @@ fun LearnScreen() {
                                         val shadowColor = if (displayPiece.color == PieceColor.WHITE) Color.White else Color(0xFFAAAAAA)
                                         val pieceColor = if (displayPiece.color == PieceColor.WHITE) Color.White else Color.Black
                                         val shadowCol = if (displayPiece.color == PieceColor.WHITE) Color.Black else Color.White
-                                        Text(text = text, color = pieceColor, fontSize = 24.sp, fontWeight = FontWeight.Bold, style = TextStyle(shadow = Shadow(color = shadowCol, offset = Offset(2f, 2f), blurRadius = 1f)))
+                                        Text(text = text, color = pieceColor, fontSize = 24.sp, fontWeight = FontWeight.Bold, style = TextStyle(shadow = Shadow(color = shadowCol, offset = Offset(2f, 2f), blurRadius = 0f)))
                                     }
                                 }
                             }

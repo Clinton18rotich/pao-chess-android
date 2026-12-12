@@ -161,7 +161,7 @@ fun LocalMultiplayerScreen() {
                             val sq = Square(file, rank)
                             val piece = board[sq]
                             val isDark = (file + rank) % 2 == 1
-                            val sqColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFF5F5F5)
+                            val sqColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFEAD8B1)
                             val isSelected = selectedSquare == sq
                             val isLegal = legalMoves.contains(sq)
 
@@ -211,7 +211,7 @@ fun LocalMultiplayerScreen() {
                                             shadow = androidx.compose.ui.graphics.Shadow(
                                                 color = shadowColor, 
                                                 offset = androidx.compose.ui.geometry.Offset(1f, 1f), 
-                                                blurRadius = 2f
+                                                blurRadius = 0f
                                             )
                                         )
                                     )

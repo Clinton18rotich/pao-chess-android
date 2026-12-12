@@ -381,7 +381,7 @@ fun PracticeScreen() {
                                         val sq = Square(file, rank)
                                         val piece = aiBoard[sq]
                                         val isDark = (file + rank) % 2 == 1
-                                        val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFF5F5F5)
+                                        val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFEAD8B1)
                                         val isSelected = aiSelectedSquare == sq
                                         val isLegal = aiLegalMoves.contains(sq)
                                         
@@ -479,7 +479,7 @@ fun PracticeScreen() {
                                                         shadow = androidx.compose.ui.graphics.Shadow(
                                                             color = shadowColor, 
                                                             offset = androidx.compose.ui.geometry.Offset(2f, 2f), 
-                                                            blurRadius = 1f
+                                                            blurRadius = 0f
                                                         )
                                                     )
                                                 )
@@ -667,7 +667,7 @@ fun PracticeScreen() {
                                 val sq = Square(file, rank)
                                 val piece = fenBoard[sq]
                                 val isDark = (file + rank) % 2 == 1
-                                val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFF5F5F5)
+                                val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFEAD8B1)
                                 val isSelected = fenSelectedSquare == sq
                                 val isLegal = fenLegalMoves.contains(sq)
 
@@ -783,7 +783,7 @@ fun PracticeScreen() {
                             val square = Square(file, rank)
                             val piece = board[square]
                             val isDark = (file + rank) % 2 == 1
-                            val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFF5F5F5)
+                            val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFEAD8B1)
                             val isSelected = selectedSquare == square
                             val isLegal = legalMoves.contains(square)
 
@@ -842,7 +842,7 @@ fun PracticeScreen() {
                                         text = text, color = Color.Black, fontSize = 28.sp, fontWeight = FontWeight.Bold,
                                         style = androidx.compose.ui.text.TextStyle(
                                             shadow = androidx.compose.ui.graphics.Shadow(
-                                                color = shadowColor, offset = androidx.compose.ui.geometry.Offset(1.5f, 1.5f), blurRadius = 3f
+                                                color = shadowColor, offset = androidx.compose.ui.geometry.Offset(1.5f, 1.5f), blurRadius = 0f
                                             )
                                         )
                                     )
@@ -1143,7 +1143,7 @@ fun GameReplayDialog(
                                             val sq = Square(file, rank)
                                             val piece = replayBoard[sq]
                                             val isDark = (file + rank) % 2 == 1
-                                            val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFF5F5F5)
+                                            val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFEAD8B1)
                                             
                                             // Highlight last move source and destination
                                             val isFrom = lastMove?.from == sq

@@ -64,7 +64,7 @@ fun InteractiveBoard(
                         val square = Square(file, rank)
                         val piece = board[square]
                         val isDark = (file + rank) % 2 == 1
-                        val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFF5F5F5)
+                        val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFEAD8B1)
                         val isHighlighted = highlightedSquare == square
                         Box(
                             modifier = Modifier
