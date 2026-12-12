@@ -104,6 +104,15 @@ fun LearnScreen() {
                 currentBoard = b
                 if (isTtsReady) tts?.speak(explanations[selectedTab], TextToSpeech.QUEUE_FLUSH, null, null)
             }
+            selectedTab == 6 -> { // Endgame: King + Queen vs King
+                currentBoard = mapOf(
+                    Square(4, 0) to Piece(PieceType.KING, PieceColor.WHITE),
+                    Square(3, 1) to Piece(PieceType.QUEEN, PieceColor.WHITE),
+                    Square(7, 7) to Piece(PieceType.KING, PieceColor.BLACK),
+                    Square(7, 6) to Piece(PieceType.PAWN, PieceColor.BLACK),
+                )
+                if (isTtsReady) tts?.speak("Endgame: King and Queen versus King and Pawn. Use the Queen to cut off the enemy King, protect your Queen with your King, and force checkmate.", TextToSpeech.QUEUE_FLUSH, null, null)
+            }
             selectedTab == 7 -> { // Castling — BOTH types
                 currentBoard = mapOf(Square(4, 0) to Piece(PieceType.KING, PieceColor.WHITE), Square(7, 0) to Piece(PieceType.ROOK, PieceColor.WHITE))
                 specialStep = 0
