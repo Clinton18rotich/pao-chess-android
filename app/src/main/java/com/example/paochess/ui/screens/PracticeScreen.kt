@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.window.Dialog
 import androidx.compose.material3.Divider
@@ -392,7 +393,11 @@ fun PracticeScreen() {
                                         val sq = Square(file, rank)
                                         val piece = aiBoard[sq]
                                         val isDark = (file + rank) % 2 == 1
-                                        val squareColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFEAD8B1)
+                                        val squareColor = if (is3DMode) {
+                                    if (isDark) Color(0xFF6D4C41) else Color(0xFFD7CCC8) // 3D wood colors
+                                } else {
+                                    if (isDark) Color(0xFF8D6E63) else Color(0xFFEAD8B1) // 2D colors
+                                }
                                         val isSelected = aiSelectedSquare == sq
                                         val isLegal = aiLegalMoves.contains(sq)
                                         
@@ -467,6 +472,59 @@ fun PracticeScreen() {
                                         ) {
                                             if (isLegal && aiDifficulty == "easy") Box(modifier = Modifier.size(12.dp).background(Color(0x8000FF00), CircleShape))
                                             if (piece != null) {
+                                                    if (is3DMode) {
+                                                        // 3D RAISED TOKEN
+                                                        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                                                            val center = this.center
+                                                            val radius = size.minDimension / 2.5f
+                                                            val fillColor = if (piece.color == PieceColor.WHITE) Color(0xFFFFF8E1) else Color(0xFF212121)
+                                                            val strokeColor = if (piece.color == PieceColor.WHITE) Color(0xFF212121) else Color(0xFFFFF8E1)
+                                                            
+                                                            // 3D Shadow (bottom right)
+                                                            drawCircle(color = Color.Black.copy(alpha = 0.5f), radius = radius, center = androidx.compose.ui.geometry.Offset(center.x + 3f, center.y + 3f))
+                                                            // Base token
+                                                            drawCircle(color = fillColor, radius = radius, center = center)
+                                                            drawCircle(color = strokeColor, radius = radius, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f))
+                                                            // 3D Highlight (top left)
+                                                            drawCircle(color = Color.White.copy(alpha = 0.6f), radius = radius * 0.6f, center = androidx.compose.ui.geometry.Offset(center.x - radius * 0.2f, center.y - radius * 0.2f))
+                                                            
+                                                            // Symbol
+                                                            drawContext.canvas.nativeCanvas.drawText(
+                                                                when (piece.type) {
+                                                                    PieceType.PAWN -> "♟"; PieceType.KNIGHT -> "♞"; PieceType.BISHOP -> "♝"
+                                                                    PieceType.ROOK -> "♜"; PieceType.QUEEN -> "♛"; PieceType.KING -> "♚"
+                                                                },
+                                                                center.x,
+                                                                center.y + radius * 0.3f,
+                                                                android.graphics.Paint().apply {
+                                                                    textSize = radius * 1.2f
+                                                                    textAlign = android.graphics.Paint.Align.CENTER
+                                                                    color = if (piece.color == PieceColor.WHITE) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+                                                                    isAntiAlias = true
+                                                                }
+                                                            )
+                                                        }
+                                                    } else {
+                                                        val symbol = when (piece.type) {
+                                                            PieceType.PAWN -> "♟"; PieceType.KNIGHT -> "♞"; PieceType.BISHOP -> "♝"
+                                                            PieceType.ROOK -> "♜"; PieceType.QUEEN -> "♛"; PieceType.KING -> "♚"
+                                                        }
+                                                        val text = if (piece.color == PieceColor.WHITE) {
+                                                            symbol.replace("♟","♙").replace("♞","♘").replace("♝","♗")
+                                                                .replace("♜","♖").replace("♛","♕").replace("♚","♔")
+                                                        } else symbol
+                                                        val pieceColor = if (piece.color == PieceColor.WHITE) Color.White else Color.Black
+                                                        val shadowColor = if (piece.color == PieceColor.WHITE) Color.Black else Color.White
+                                                        Text(
+                                                            text = text, color = pieceColor, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                                                            style = androidx.compose.ui.text.TextStyle(
+                                                                shadow = androidx.compose.ui.graphics.Shadow(
+                                                                    color = shadowColor, offset = androidx.compose.ui.geometry.Offset(1f, 1f), blurRadius = 0f
+                                                                )
+                                                            )
+                                                        )
+                                                    }
+                                                } (piece != null) {
                                                 if (piece != null) {
                                                     if (is3DMode) {
                                                         // 3D CANVAS RENDER
@@ -701,7 +759,12 @@ fun PracticeScreen() {
 
             Spacer(Modifier.height(16.dp))
 
-            Box(modifier = Modifier.fillMaxWidth().aspectRatio(1f).background(Color(0xFF2B1A10)).padding(4.dp)) {
+            Box(
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f)
+                .background(if (is3DMode) Color(0xFF5D4037) else Color(0xFF2B1A10)) // Wood border for 3D
+                .border(if (is3DMode) 8.dp else 0.dp, if (is3DMode) Color(0xFF3E2723) else Color.Transparent, RoundedCornerShape(4.dp))
+                .padding(if (is3DMode) 8.dp else 4.dp)
+        ) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     for (rank in 7 downTo 0) {
                         Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
