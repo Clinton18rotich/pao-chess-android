@@ -281,8 +281,8 @@ fun LearnScreen() {
                                         }
                                         val text = if (displayPiece.color == PieceColor.WHITE) glyph.replace("♟","♙").replace("♞","♘").replace("♝","♗").replace("♜","♖").replace("♛","♕").replace("♚","♔") else glyph
                                         val shadowColor = if (displayPiece.color == PieceColor.WHITE) Color.White else Color(0xFFAAAAAA)
-                                        val pieceColor = if (piece.color == PieceColor.WHITE) Color.White else Color.Black
-                                        val shadowCol = if (piece.color == PieceColor.WHITE) Color.Black else Color.White
+                                        val pieceColor = if (displayPiece.color == PieceColor.WHITE) Color.White else Color.Black
+                                        val shadowCol = if (displayPiece.color == PieceColor.WHITE) Color.Black else Color.White
                                         Text(text = text, color = pieceColor, fontSize = 24.sp, fontWeight = FontWeight.Bold, style = TextStyle(shadow = Shadow(color = shadowCol, offset = Offset(2f, 2f), blurRadius = 1f)))
                                     }
                                 }

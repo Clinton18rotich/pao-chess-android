@@ -454,7 +454,7 @@ fun PracticeScreen() {
                                                 },
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            if (isLegal) Box(modifier = Modifier.size(12.dp).background(Color(0x8000FF00), CircleShape))
+                                            if (isLegal && aiDifficulty == "easy") Box(modifier = Modifier.size(12.dp).background(Color(0x8000FF00), CircleShape))
                                             if (piece != null) {
                                                 val symbol = when (piece.type) {
                                                     PieceType.PAWN -> "♟"
