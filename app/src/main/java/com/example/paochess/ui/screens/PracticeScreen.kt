@@ -1,6 +1,7 @@
 package com.example.paochess.ui.screens
 
 import android.speech.tts.TextToSpeech
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -91,7 +92,8 @@ fun PracticeScreen() {
     }
 
     var practiceMode by remember { mutableStateOf("TACTICS") }
-    var showLogs by remember { mutableStateOf(false) } // TACTICS, AI, FEN
+    var showLogs by remember { mutableStateOf(false) }
+    var is3DMode by remember { mutableStateOf(false) } // TACTICS, AI, FEN
     var currentPraise by remember { mutableStateOf("") }
 
     
@@ -182,6 +184,15 @@ fun PracticeScreen() {
         // Debug: View Crash Logs button
         androidx.compose.material3.TextButton(onClick = { showLogs = true }, modifier = Modifier.fillMaxWidth()) {
             Text("🐞 View Crash Logs", color = LightGrey, fontSize = 11.sp)
+        }
+        
+        // ═══ 2D/3D TOGGLE ═══
+        androidx.compose.material3.Button(
+            onClick = { is3DMode = !is3DMode },
+            colors = ButtonDefaults.buttonColors(containerColor = if (is3DMode) Orange else DarkSurface),
+            modifier = Modifier.padding(bottom = 8.dp)
+        ) {
+            Text(if (is3DMode) "📐 Switch to 2D" else "🧊 Switch to 3D", color = if (is3DMode) Color.Black else White)
         }
 
         Spacer(Modifier.height(24.dp))
@@ -456,33 +467,46 @@ fun PracticeScreen() {
                                         ) {
                                             if (isLegal && aiDifficulty == "easy") Box(modifier = Modifier.size(12.dp).background(Color(0x8000FF00), CircleShape))
                                             if (piece != null) {
-                                                val symbol = when (piece.type) {
-                                                    PieceType.PAWN -> "♟"
-                                                    PieceType.KNIGHT -> "♞"
-                                                    PieceType.BISHOP -> "♝"
-                                                    PieceType.ROOK -> "♜"
-                                                    PieceType.QUEEN -> "♛"
-                                                    PieceType.KING -> "♚"
-                                                }
-                                                val text = if (piece.color == PieceColor.WHITE) {
-                                                    symbol.replace("♟","♙").replace("♞","♘").replace("♝","♗")
-                                                          .replace("♜","♖").replace("♛","♕").replace("♚","♔")
-                                                } else symbol
-                                                val pieceColor = if (piece.color == PieceColor.WHITE) Color.White else Color.Black
-                                                val shadowColor = if (piece.color == PieceColor.WHITE) Color.Black else Color.White
-                                                Text(
-                                                    text = text, 
-                                                    color = pieceColor, 
-                                                    fontSize = 26.sp, 
-                                                    fontWeight = FontWeight.Bold,
-                                                    style = androidx.compose.ui.text.TextStyle(
-                                                        shadow = androidx.compose.ui.graphics.Shadow(
-                                                            color = shadowColor, 
-                                                            offset = androidx.compose.ui.geometry.Offset(2f, 2f), 
-                                                            blurRadius = 0f
+                                                if (is3DMode) {
+                                                    // 3D IMAGE RENDER
+                                                    val imageRes = when (piece.type) {
+                                                        PieceType.PAWN -> if (piece.color == PieceColor.WHITE) com.example.paochess.R.drawable.wp else com.example.paochess.R.drawable.bp
+                                                        PieceType.KNIGHT -> if (piece.color == PieceColor.WHITE) com.example.paochess.R.drawable.wn else com.example.paochess.R.drawable.bn
+                                                        PieceType.BISHOP -> if (piece.color == PieceColor.WHITE) com.example.paochess.R.drawable.wb else com.example.paochess.R.drawable.bb
+                                                        PieceType.ROOK -> if (piece.color == PieceColor.WHITE) com.example.paochess.R.drawable.wr else com.example.paochess.R.drawable.br
+                                                        PieceType.QUEEN -> if (piece.color == PieceColor.WHITE) com.example.paochess.R.drawable.wq else com.example.paochess.R.drawable.bq
+                                                        PieceType.KING -> if (piece.color == PieceColor.WHITE) com.example.paochess.R.drawable.wk else com.example.paochess.R.drawable.bk
+                                                    }
+                                                    Image(
+                                                        painter = androidx.compose.ui.res.painterResource(id = imageRes),
+                                                        contentDescription = null,
+                                                        modifier = Modifier.fillMaxSize().padding(2.dp)
+                                                    )
+                                                } else {
+                                                    // 2D TEXT RENDER
+                                                    val symbol = when (piece.type) {
+                                                        PieceType.PAWN -> "♟"; PieceType.KNIGHT -> "♞"; PieceType.BISHOP -> "♝"
+                                                        PieceType.ROOK -> "♜"; PieceType.QUEEN -> "♛"; PieceType.KING -> "♚"
+                                                    }
+                                                    val text = if (piece.color == PieceColor.WHITE) {
+                                                        symbol.replace("♟","♙").replace("♞","♘").replace("♝","♗").replace("♜","♖").replace("♛","♕").replace("♚","♔")
+                                                    } else symbol
+                                                    val pieceColor = if (piece.color == PieceColor.WHITE) Color.White else Color.Black
+                                                    val shadowColor = if (piece.color == PieceColor.WHITE) Color.Black else Color.White
+                                                    Text(
+                                                        text = text,
+                                                        color = pieceColor,
+                                                        fontSize = 26.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        style = androidx.compose.ui.text.TextStyle(
+                                                            shadow = androidx.compose.ui.graphics.Shadow(
+                                                                color = shadowColor,
+                                                                offset = androidx.compose.ui.geometry.Offset(1f, 1f),
+                                                                blurRadius = 0f
+                                                            )
                                                         )
                                                     )
-                                                )
+                                                }
                                             }
                                         }
                                     }
