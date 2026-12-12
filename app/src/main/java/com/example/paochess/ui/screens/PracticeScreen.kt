@@ -188,13 +188,7 @@ fun PracticeScreen() {
         }
         
         // ═══ 2D/3D TOGGLE ═══
-        androidx.compose.material3.Button(
-            onClick = { is3DMode = !is3DMode },
-            colors = ButtonDefaults.buttonColors(containerColor = if (is3DMode) Orange else DarkSurface),
-            modifier = Modifier.padding(bottom = 8.dp)
-        ) {
-            Text(if (is3DMode) "📐 Switch to 2D" else "🧊 Switch to 3D", color = if (is3DMode) Color.Black else White)
-        }
+
 
         Spacer(Modifier.height(24.dp))
 
@@ -472,6 +466,25 @@ fun PracticeScreen() {
                                         ) {
                                             if (isLegal && aiDifficulty == "easy") Box(modifier = Modifier.size(12.dp).background(Color(0x8000FF00), CircleShape))
                                             if (piece != null) {
+                                                    val symbol = when (piece.type) {
+                                                        PieceType.PAWN -> "♟"; PieceType.KNIGHT -> "♞"; PieceType.BISHOP -> "♝"
+                                                        PieceType.ROOK -> "♜"; PieceType.QUEEN -> "♛"; PieceType.KING -> "♚"
+                                                    }
+                                                    val text = if (piece.color == PieceColor.WHITE) {
+                                                        symbol.replace("♟","♙").replace("♞","♘").replace("♝","♗")
+                                                            .replace("♜","♖").replace("♛","♕").replace("♚","♔")
+                                                    } else symbol
+                                                    val pieceColor = if (piece.color == PieceColor.WHITE) Color.White else Color.Black
+                                                    val shadowColor = if (piece.color == PieceColor.WHITE) Color.Black else Color.White
+                                                    Text(
+                                                        text = text, color = pieceColor, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                                                        style = androidx.compose.ui.text.TextStyle(
+                                                            shadow = androidx.compose.ui.graphics.Shadow(
+                                                                color = shadowColor, offset = androidx.compose.ui.geometry.Offset(1f, 1f), blurRadius = 0f
+                                                            )
+                                                        )
+                                                    )
+                                                } (piece != null) {
                                                     if (is3DMode) {
                                                         // 3D RAISED TOKEN
                                                         androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
